@@ -905,7 +905,7 @@ if(VLLM_GPU_LANG STREQUAL "CUDA" OR VLLM_GPU_LANG STREQUAL "HIP")
 
   # Qwen4Exp HyperConnection up projection + gate mix (tcgen05).
   optional_cuda_sources(qwen4_exp_hc
-    ARCHS 13.0: 10.0f
+    ARCHS 13.0: 10.0f 11.0f
     SRCS "csrc/qwen4_exp/hc_up_gate_mix.cu" "csrc/qwen4_exp/hc_down_silu.cu"
     DEFINES VLLM_ENABLE_QWEN4_EXP_HC_UP_GATE_MIX=1
   )
@@ -931,12 +931,12 @@ if(VLLM_GPU_LANG STREQUAL "CUDA" OR VLLM_GPU_LANG STREQUAL "HIP")
   endif()
 
   # HIP counterpart of the FUSED_KDA_DECODE block above: same `fused_kda_decode`
-  # op, same VLLM_ENABLE_FUSED_KDA_DECODE guard in torch_bindings.cpp 
-  # Built for the CDNA archs the kernel supports 
-  # (gfx942 / gfx950), so it is only emitted when one of those is in the arch 
-  # list. A multi-arch build that includes them still emits this source for 
+  # op, same VLLM_ENABLE_FUSED_KDA_DECODE guard in torch_bindings.cpp
+  # Built for the CDNA archs the kernel supports
+  # (gfx942 / gfx950), so it is only emitted when one of those is in the arch
+  # list. A multi-arch build that includes them still emits this source for
   # every arch in that list. The runtime gate in kda_decode.py keeps the kernel
-  # off unsupported devices. Fused prefill KDA kernels is Only measured on 
+  # off unsupported devices. Fused prefill KDA kernels is Only measured on
   # gfx950, so it is only built when gfx950 is in the arch list.
   if(VLLM_GPU_LANG STREQUAL "HIP")
     set(FUSED_KDA_DECODE_HIP_ARCHS ${VLLM_GPU_ARCHES})
@@ -1424,7 +1424,7 @@ if(VLLM_GPU_LANG STREQUAL "HIP")
     ARCHITECTURES ${VLLM_GPU_ARCHES}
     USE_SABI 3
     WITH_SOABI)
-  
+
   if(TARGET _rocm_C_skinny)
     target_link_libraries(_rocm_C PRIVATE _rocm_C_skinny)
   else()

@@ -174,6 +174,7 @@ class GatedResidual(nn.Module):
         )
         if self._use_hc_up_gate_mix_small_m and (
             current_platform.is_device_capability_family(100)
+            or current_platform.is_device_capability_family(110)
             or current_platform.is_device_capability(90)
             or current_platform.is_device_capability_family(120)
             or current_platform.is_device_capability_family(80)
@@ -240,12 +241,20 @@ class GatedResidual(nn.Module):
         # LoRA wraps the module after __init__; its delta must not be skipped.
         lora = not isinstance(self.input_mix_weight_up, ReplicatedLinear)
         sm100 = current_platform.is_device_capability_family(100)
+        sm110 = current_platform.is_device_capability_family(110)
         sm90 = current_platform.is_device_capability(90)
         sm120 = current_platform.is_device_capability_family(120)
         sm80 = current_platform.is_device_capability_family(80)
 
         if not lora and sm100 and self._use_hc_up_gate_mix_tcgen05:
             if num_tokens <= 32:
+                from .ops.cute_dsl.hc_up_gate_mix_small_m import hc_up_gate_mix_small_m
+
+                return hc_up_gate_mix_small_m(lowrank, xn, w_up)
+            return hc_up_gate_mix_tcgen05(lowrank, xn, w_up)
+
+        if not lora and sm110 and self._use_hc_up_gate_mix_tcgen05:
+            if num_tokens <= 8:
                 from .ops.cute_dsl.hc_up_gate_mix_small_m import hc_up_gate_mix_small_m
 
                 return hc_up_gate_mix_small_m(lowrank, xn, w_up)

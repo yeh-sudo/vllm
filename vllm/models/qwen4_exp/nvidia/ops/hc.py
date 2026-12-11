@@ -215,7 +215,10 @@ def hc_down_silu_sm100_supported(
 ) -> bool:
     return (
         hasattr(torch.ops._C, "qwen4_exp_hc_down_silu")
-        and current_platform.is_device_capability_family(100)
+        and (
+            current_platform.is_device_capability_family(100)
+            or current_platform.is_device_capability_family(110)
+        )
         and hc_count == 4
         and w_down.dtype == torch.bfloat16
         and w_down.ndim == 2
@@ -455,7 +458,10 @@ def hc_up_gate_mix_small_m_supported(w_up: torch.Tensor, hc_count: int) -> bool:
 
 def hc_up_gate_mix_tcgen05_supported(w_up: torch.Tensor, hc_count: int) -> bool:
     return (
-        current_platform.is_device_capability_family(100)
+        (
+            current_platform.is_device_capability_family(100)
+            or current_platform.is_device_capability_family(110)
+        )
         and hasattr(torch.ops._C, "qwen4_exp_hc_up_gate_mix")
         and hc_count == 4
         and w_up.dtype == torch.bfloat16
